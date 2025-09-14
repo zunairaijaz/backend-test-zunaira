@@ -1,0 +1,38 @@
+name: db-ci
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+
+jobs:
+  migrate-test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: supabase/postgres:15.3.1.0
+        ports: [ "5432:5432" ]
+        env:
+          POSTGRES_PASSWORD: postgres
+        options: >-
+          --health-cmd="pg_isready -U postgres"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install psql
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Apply migrations
+        run: |
+          set -e
+          for f in supabase/migrations/*.sql; do
+            echo "Applying $f"
+            psql "postgresql://postgres:postgres@localhost:5432/postgres" -v ON_ERROR_STOP=1 -f "$f"
+          done
+      - name: Seed data
+        run: |
+          set -e
+          for f in seed/*.sql; do
+            echo "Seeding $f"
+            psql "postgresql://postgres:postgres@localhost:5432/postgres" -v ON_ERROR_STOP=1 -f "$f"
+          done

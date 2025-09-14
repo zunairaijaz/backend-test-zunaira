@@ -1,0 +1,15 @@
+{
+  "name": "saas-backend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+"scripts": {
+  "db:up": "supabase migration up",
+  "db:seed": "for /f \"usebackq delims=\" %i in (`docker ps -q --filter \"name=supabase_db\"`) do set DBID=%i && (type seed\\001_seed_core.sql | docker exec -i %DBID% psql -U postgres -d postgres -f -) && (type seed\\010_seed_demo_tenant.sql | docker exec -i %DBID% psql -U postgres -d postgres -f -)",
+  "db:studio": "start http://localhost:54323"
+},
+
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}
